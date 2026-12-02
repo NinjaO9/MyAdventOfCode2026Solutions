@@ -15,6 +15,8 @@ using std::pair;
 using std::ifstream;
 using std::string;
 
+#define FIND_MIN true
+
 int main(void)
 {
 	/*
@@ -23,10 +25,14 @@ int main(void)
 		Pair structure: <id, freq>
 	*/
 
+	auto mincompare = [](pair<int, int> l, pair<int, int> r) { return l.second > r.second; }; // Swap between a max vs min heap. (< or > respectively)
+	auto maxcompare = [](pair<int, int> l, pair<int, int> r) { return l.second < r.second; }; // Swap between a max vs min heap. (< or > respectively)
+
+
 	// preparing data structures I will use for this
-	auto compare = [](pair<int, int> l, pair<int, int> r) { return l.second > r.second; };
+	auto compare = FIND_MIN ? maxcompare : mincompare;
 	unordered_map<int, int> freqmap; // get frequency of the tags
-	priority_queue<pair<int, int>, vector<pair<int, int>>, decltype(compare)> pqueue; // get top 3 elements
+	priority_queue<pair<int, int>, vector<pair<int, int>>, decltype(compare)> pqueue(compare); // get top 3 elements
 
 	ifstream infile("input.txt");
 	string line; // buffer
@@ -49,7 +55,7 @@ int main(void)
 			continue;
 		}
 
-		if (compare(p, pqueue.top()))
+		if (compare(p, pqueue.top())) // p, pqueue.top() for max heap | pqueue.top(), p for min heap
 		{
 			pqueue.pop();
 			pqueue.push(p);
@@ -57,7 +63,7 @@ int main(void)
 	}
 
 	int product = 1;
-	while (pqueue.size() != 0)
+	while (!pqueue.empty())
 	{
 		auto pq = pqueue.top();
 		pqueue.pop();
@@ -65,7 +71,5 @@ int main(void)
 		cout << "<" << pq.first << "," << pq.second << ">" << endl;
 	}
 
-	cout << "Result: " << product << endl;
-
-	
+	cout << "Most common product: " << product << endl;
 }
