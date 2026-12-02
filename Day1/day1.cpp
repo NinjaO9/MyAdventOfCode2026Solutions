@@ -40,7 +40,7 @@ int main(void)
 	if (!infile.is_open())
 	{
 		cout << "Uh oh" << endl;
-		return;
+		return 0;
 	}
 
 	while (getline(infile, line)) freqmap[std::stoi(line)]++;
