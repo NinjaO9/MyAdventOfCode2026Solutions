@@ -40,12 +40,10 @@ int main(void)
 	if (!infile.is_open())
 	{
 		cout << "Uh oh" << endl;
+		return;
 	}
 
-	while (getline(infile, line))
-	{
-		freqmap[std::stoi(line)]++;
-	}
+	while (getline(infile, line)) freqmap[std::stoi(line)]++;
 
 	for (auto p : freqmap)
 	{
@@ -55,7 +53,7 @@ int main(void)
 			continue;
 		}
 
-		if (compare(p, pqueue.top())) // p, pqueue.top() for max heap | pqueue.top(), p for min heap
+		if (compare(p, pqueue.top()))
 		{
 			pqueue.pop();
 			pqueue.push(p);
