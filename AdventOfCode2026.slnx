@@ -4,4 +4,5 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Day1/Day1.vcxproj" />
+  <Project Path="Day2/Day2.vcxproj" />
 </Solution>
