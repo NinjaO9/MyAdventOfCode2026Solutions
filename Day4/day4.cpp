@@ -57,6 +57,7 @@ int main(void)
 	string lineBuffer;
 
 #if LONG_ASS_BARCODE_MODE // Not much to say here
+
 	string barcodeLine;
 	while (getline(infile, lineBuffer))
 	{
@@ -69,7 +70,7 @@ int main(void)
 
 	while (getline(infile, lineBuffer))
 	{
-		reqInstrCount += minimum_repeating_substr(line);
+		reqInstrCount += minimum_repeating_substr(lineBuffer);
 	}
 
 #endif
