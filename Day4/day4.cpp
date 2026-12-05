@@ -41,6 +41,8 @@ using namespace std;
 * 
 */
 
+#define LONG_ASS_BARCODE_MODE true
+
 int minimum_repeating_substr(string instruction);
 
 int main(void)
@@ -51,14 +53,26 @@ int main(void)
 		cout << "Uh oh" << endl;
 		return 0;
 	}
-	string line;
 	int reqInstrCount = 0;
+	string lineBuffer;
 
-	while (getline(infile, line))
+#if LONG_ASS_BARCODE_MODE // Not much to say here
+	string barcodeLine;
+	while (getline(infile, lineBuffer))
+	{
+		barcodeLine.append(lineBuffer);
+	}
+
+	reqInstrCount = minimum_repeating_substr(barcodeLine);
+
+#else
+
+	while (getline(infile, lineBuffer))
 	{
 		reqInstrCount += minimum_repeating_substr(line);
 	}
 
+#endif
 	cout << "Total number of required instructions: " << reqInstrCount << endl;
 }
 
