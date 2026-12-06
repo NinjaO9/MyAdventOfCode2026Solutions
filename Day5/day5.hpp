@@ -1,4 +1,15 @@
 #pragma once
+
+#include <iostream>
+#include <fstream>
+#include <unordered_set>
+#include <vector>
+#include <string>
+#include <sstream>
+#include <stack>
+using namespace std;
+
+
 // little info container for button data ( Then we don't have to re-parse the strings)
 class ButtonNode
 {
@@ -21,14 +32,14 @@ private:
 	Action action;
 };
 
-int append(int num, int a, int dummy);
-int multiply(int num, int by, int dummy);
-int divide(int num, int by, int dummy);
+int append(int num, int a, int dummy = 0);
+int multiply(int num, int by, int dummy = 0);
+int divide(int num, int by, int dummy = 0);
 int replace_nums(int num, int find, int replacement);
-int get_octal(int num, int dummy, int dummy2);
-int backspace(int num, int dummy, int dummy2);
+int get_octal(int num, int dummy = 0, int dummy2 = 0);
+int backspace(int num, int dummy = 0, int dummy2 = 0);
 
 vector<ButtonNode> get_buttons(string input);
 ButtonNode make_button(string line);
 
-void find_all_numbers(unordered_set<int>& found_numbers, vector<ButtonNode>& adj_matrix, int cur_num, int prev_num, int depth);
+void find_all_numbers(unordered_set<int>& found_numbers, vector<ButtonNode> button_list);

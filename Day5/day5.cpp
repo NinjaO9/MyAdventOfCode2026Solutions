@@ -1,13 +1,5 @@
-#include <iostream>
-#include <fstream>
-#include <unordered_set>
-#include <vector>
-#include <string>
-#include <sstream>
-
 #include "day5.hpp"
 
-using namespace std;
 /*
 * Initial idea: Not too bad, we could maybe represent the buttons as a graph and preform a bounded DFS. 
 * 
@@ -26,6 +18,16 @@ using namespace std;
 
 #define BUTTON_COUNT 6
 
+enum Key
+{
+	BUTTON,
+	DEPTH,
+	CURNUM,
+	PREVNUM,
+};
+
+#define PART_1 false // Toggles p1 or p2 (depth vs num size (4))
+
 int main(void)
 {
 	ifstream infile("input.txt");
@@ -40,17 +42,21 @@ int main(void)
 	vector<ButtonNode> buttons = get_buttons(line);
 
 	unordered_set<int> foundNumbers;
-	for (const auto& b : buttons)
-	{
-		int newNum = b.Execute(0);
-		find_all_numbers(foundNumbers, buttons, newNum, 0, 0);
-	}
+
+	find_all_numbers(foundNumbers, buttons);
+
 	int total = 0;
 	for (const auto& i : foundNumbers)
 	{
 		total += i;
 	}
 	cout << "All numbers from buttons: " << total << endl;
+
+	/*
+	* Part 2 is really just a manner of redoing our base case to check for a number greater than 9999 (4 digits)
+	* 
+	* Update: I kept getting a stack overflow. So... I had to make DFS iteratively rather than recursive (sad times)
+	*/
 }
 
 vector<ButtonNode> get_buttons(string input) // Help get each button
@@ -99,31 +105,54 @@ ButtonNode make_button(string line) // Parses line to determine what action shou
 
 }
 
-// 
-void find_all_numbers(unordered_set<int>& found_numbers, vector<ButtonNode>& adj_matrix, int cur_num, int prev_num = -1, int depth = 0)
+// Goes and finds all the numbers possible using the neighboring nodes. (DFS)
+void find_all_numbers(unordered_set<int>& found_numbers, vector<ButtonNode> button_list)
 {
 	// debug shi
-	for (int i = 0; i < depth; i++)
-	{
-		cout << " ";
-	}
-	cout << depth << "| " << cur_num << " " << prev_num << endl;
+	//for (int i = 0; i < depth; i++)
+	//{
+	//	cout << " ";
+	//}
+	//cout << depth << "| " << cur_num << " " << prev_num << endl;
 
-	if (depth == 3 || cur_num == prev_num)
+	stack<tuple<ButtonNode, int, int, int>> dfsStk;
+
+	// Setup stack
+	for (const auto& b : button_list)
 	{
-		return;
+		int newNum = b.Execute(0);
+		dfsStk.push({b, 0, newNum, 0});
 	}
-	found_numbers.insert(cur_num);
-	for (const auto& n : adj_matrix)
+
+	// Iterative DFS
+	while (!dfsStk.empty())
 	{
-		int newNum = n.Execute(cur_num);
-		find_all_numbers(found_numbers, adj_matrix, newNum, cur_num, depth + 1);
+		auto tup = dfsStk.top();
+		dfsStk.pop();
+		int depth = get<DEPTH>(tup);
+		int curNum = get<CURNUM>(tup);
+
+#if PART_1
+		if (depth == 3 || curNum == get<PREVNUM>(tup)) continue;
+
+#else
+		if (curNum > 9999 || curNum == get<PREVNUM>(tup) || found_numbers.contains(curNum)) continue;
+
+#endif
+
+		found_numbers.insert(curNum);
+
+		for (const auto& b : button_list)
+		{
+			int newNum = b.Execute(curNum);
+			dfsStk.push({ b, depth + 1, newNum, curNum });
+		}
 	}
 }
 
 // Generic button actions.
 
-int append(int num, int a, int dummy = 0)
+int append(int num, int a, int dummy)
 {
 	if (a == 0) return num * 10;
 	int placements = 0;
@@ -136,12 +165,12 @@ int append(int num, int a, int dummy = 0)
 	return num + a;
 }
 
-int multiply(int num, int by, int dummy = 0)
+int multiply(int num, int by, int dummy)
 {
 	return num * by;
 }
 
-int divide(int num, int by, int dummy = 0)
+int divide(int num, int by, int dummy)
 {
 	return num / by;
 }
@@ -162,14 +191,14 @@ int replace_nums(int num, int find, int replacement)
 	return newnum;
 }
 
-int get_octal(int num, int dummy = 0, int dummy2 = 0)
+int get_octal(int num, int dummy, int dummy2)
 {
 	stringstream buffer;
 	buffer << oct << num;
 	return stoi(buffer.str());
 }
 
-int backspace(int num, int dummy = 0, int dummy2 = 0)
+int backspace(int num, int dummy, int dummy2)
 {
 	return num / 10;
 }

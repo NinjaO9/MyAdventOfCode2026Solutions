@@ -145,6 +145,9 @@
     <Text Include="input.txt" />
     <Text Include="testinput.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="day5.hpp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
