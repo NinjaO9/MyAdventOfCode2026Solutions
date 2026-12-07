@@ -60,6 +60,7 @@ int main(void)
 		size = max(size, pair.first);
 	}
 	size++;
+
 	// Creating dynamic matrix
 	int** distanceMap = new int*[size];
 	for (int i = 0; i < size; i++)
@@ -67,7 +68,7 @@ int main(void)
 		distanceMap[i] = new int[size];
 		for (int j = 0; j < size; j++)
 		{
-			distanceMap[i][j] = INT32_MAX - 1; // max safe int
+			distanceMap[i][j] = size;
 		}
 	}
 
@@ -94,18 +95,20 @@ int main(void)
 // Vertex with minimal eccentricity: https://en.wikipedia.org/wiki/Distance_(graph_theory)#Related_concepts
 int get_center(int**& distance_map, int size)
 {
-	int min_eccentricity = INT32_MAX - 1;
+	int min_eccentricity = size;
 	int candidate = 0;
 	for (int i = 1; i < size; i++)
 	{
 		int eccentricity = 0;
 		for (int j = 1; j < size; j++)
 		{
-			if (distance_map[i][j] == INT32_MAX - 1) continue; // ignore invalid spots
+			if (distance_map[i][j] == size) continue; // ignore invalid spots
 			eccentricity = max(eccentricity, distance_map[i][j]);
 		}
+		if (eccentricity == 0) continue; // Something weird happened... (I should check this later)
 		if (min_eccentricity > eccentricity)
 		{
+			//cout << "Candidate changed: " << candidate << "," << min_eccentricity <<  " -> " << i << "," << eccentricity << endl;
 			min_eccentricity = eccentricity;
 			candidate = i;
 		}
@@ -154,9 +157,8 @@ void breadth_first_search(unordered_map<int, unordered_set<int>>& adj_matrix, in
 		q.pop();
 		for (auto neighbor : adj_matrix[p.first])
 		{
-			if (distance_map[start][neighbor] < p.second + 1) continue; // Shorter path already found, forget it
+			if (distance_map[start][neighbor] <= p.second + 1) continue; // Shorter path already found, forget it
 			distance_map[start][neighbor] = p.second + 1;
-			distance_map[neighbor][start] = p.second + 1; // Doing both, considering the graph is undirected. Its potential that I'm wasting space but... its fine.
 
 			q.push({ neighbor, p.second + 1 });
 		}
