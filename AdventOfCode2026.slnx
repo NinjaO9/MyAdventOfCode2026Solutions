@@ -9,4 +9,5 @@
   <Project Path="Day4/Day4.vcxproj" Id="844bc1b2-5792-42b2-a243-b9d43556c4fd" />
   <Project Path="Day5/Day5.vcxproj" Id="c8f8c6d5-3bc8-478d-abf3-f022442186d7" />
   <Project Path="Day6/Day6.vcxproj" Id="6eabe95c-6448-442a-b791-029dbb4e2123" />
+  <Project Path="Day7/Day7.vcxproj" Id="ee5533ff-fe40-404d-8f70-f031af3ae78f" />
 </Solution>
